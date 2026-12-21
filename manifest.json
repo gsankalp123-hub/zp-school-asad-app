@@ -1,6 +1,6 @@
 {
   "name": "जिल्हा परिषद शाळा आसद - स्मार्ट स्कूल ॲप",
-  "short_name": "Smart s. Asad",
+  "short_name": "Smart s Asad",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -9,12 +9,16 @@
     {
       "src": "./file_000000003c48820b838f73530eea09a5.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+
     },
     {
       "src": "./file_000000003c48820b838f73530eea09a5.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "maskable any"
+
     }
   ]
 }
