@@ -862,17 +862,50 @@
             </div>
 
             <div class="px-5 pt-5">
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="selectLoginRole('PRINCIPAL')" class="px-2 py-2.5 rounded-2xl border text-[11px] font-bold transition text-center ${role === 'PRINCIPAL' ? roleMeta.tabActive : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                  मुख्याध्यापक<br>लॉगिन
-                </button>
-                <button type="button" onclick="selectLoginRole('TEACHER')" class="px-2 py-2.5 rounded-2xl border text-[11px] font-bold transition text-center ${role === 'TEACHER' ? roleMeta.tabActive : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                  शिक्षक<br>लॉगिन
-                </button>
-                <button type="button" onclick="selectLoginRole('PARENT')" class="px-2 py-2.5 rounded-2xl border text-[11px] font-bold transition text-center ${role === 'PARENT' ? roleMeta.tabActive : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                  विद्यार्थी /<br>पालक लॉगिन
-                </button>
+                        <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectLoginRole('PRINCIPAL')" class="px-2 py-3 rounded-2xl border text-center transition-all ${state.loginRole === 'PRINCIPAL' ? 'bg-brand-600 text-white border-brand-600 shadow-md font-bold' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+              <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100 overflow-hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-brand-600">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="M12 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
+                </svg>
               </div>
+              <span class="text-xs leading-tight block">मुख्याध्यापक<br>लॉगिन</span>
+            </button>
+
+            <button type="button" onclick="selectLoginRole('TEACHER')" class="px-2 py-3 rounded-2xl border text-center transition-all ${state.loginRole === 'TEACHER' ? 'bg-teal-700 text-white border-teal-700 shadow-md font-bold' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+              <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-teal-50 flex items-center justify-center border border-teal-100 overflow-hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-teal-700">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+              </div>
+              <span class="text-xs leading-tight block">शिक्षक<br>लॉगिन</span>
+            </button>
+
+            <button type="button" onclick="selectLoginRole('PARENT')" class="px-2 py-3 rounded-2xl border text-center transition-all ${state.loginRole === 'PARENT' ? 'bg-orange-600 text-white border-orange-600 shadow-md font-bold' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+              <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-orange-50 flex items-center justify-center border border-orange-100 overflow-hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-orange-600">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <span class="text-xs leading-tight block">विद्यार्थी /<br>पालक लॉगिन</span>
+            </button>
+          </div>
+
+                
+                  
+                
+                
+                  
+                
+                
+                  
+              
+              
             </div>
 
             <form onsubmit="return handleLoginSubmit(event)" class="p-6 pt-4 space-y-4">
