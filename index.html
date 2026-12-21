@@ -1,25 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="mr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>जिल्हा परिषद शाळा आसद - स्मार्ट स्कूल ॲप</title>
-  <link rel="icon" type="image/png" href="./file_000000003c48820b838f73530eea09a5.png?v=2">
-
-<link rel="apple-touch-icon" href="./file_000000003c48820b838f73530eea09...">
-<link rel="manifest" href="./manifest.json">
-
-  <!-- Tailwind CSS -->
+  <title>जिल्हा परिषद प्राथमिक शाळा, आसद - स्मार्ट स्कूल ॲप</title>
+  <link rel="icon" type="image/png" href="./file_00000003c48820b838f73530eea09a5.png?v=2">
+  <link rel="apple-touch-icon" href="./file_00000003c48820b838f73530eea09a5.png?v=2">
+  <link rel="manifest" href="./manifest.json">
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- html2pdf.js for Direct PDF Download -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Font: Noto Sans Devanagari & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -32,10 +23,6 @@
               blue: '#1e3a8a',
               teal: '#0f766e',
               amber: '#d97706',
-            },
-            brand: {
-              600: '#ea580c',
-              700: '#c2410c',
             }
           }
         }
@@ -48,92 +35,35 @@
       background-color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
     }
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
+    .no-print { }
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 8mm;
-      }
-      body {
-        background: #ffffff !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-      }
-      #modal-root {
-        position: static !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        display: block !important;
-      }
-      #modal-root > div {
-        max-width: 100% !important;
-        max-height: none !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        background: #ffffff !important;
-      }
-      #app-shell {
-        display: none !important;
-      }
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
     }
   </style>
 </head>
-<body class="text-slate-900 min-h-screen">
+<body class="text-slate-900 min-h-screen flex flex-col">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl text-white text-xs sm:text-sm font-bold shadow-xl transition-all no-print"></div>
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl text-white text-sm font-bold shadow-lg no-print"></div>
 
   <!-- Main App Container -->
-  <div id="app-shell"></div>
-
-  <!-- Modal Root -->
-  <div id="modal-root" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto"></div>
+  <div id="app-shell" class="flex-1 flex flex-col"></div>
 
   <script>
-    // =========================================================================
-    // SAFE STORAGE (Works in sandboxed iframes, previews, and file:// URLs)
-    // =========================================================================
-    const MEMORY_STORE = {};
-    function safeGetItem(key) {
-      try {
-        return window.localStorage.getItem(key);
-      } catch (e) {
-        return Object.prototype.hasOwnProperty.call(MEMORY_STORE, key) ? MEMORY_STORE[key] : null;
-      }
-    }
-    function safeSetItem(key, value) {
-      MEMORY_STORE[key] = value;
-      try {
-        window.localStorage.setItem(key, value);
-      } catch (e) {}
-    }
-    function safeRemoveItem(key) {
-      delete MEMORY_STORE[key];
-      try {
-        window.localStorage.removeItem(key);
-      } catch (e) {}
-    }
+    // =====================================================
+    // CONFIGURATION & SAFE STORAGE
+    // =====================================================
+    const STORAGE_KEY = "zp_school_asad_data_v1";
+    const SESSION_KEY = "zp_school_asad_session_v1";
+    const DEFAULT_SCHOOL_PHOTO = "./file_00000003c48820b838f73530eea09a5.png?v=2";
 
-    // =========================================================================
-    // CONSTANTS & DEFAULT SAMPLE DATA
-    // =========================================================================
-    const STORAGE_KEY = "zp_school_asad_data_v4";
-    const SESSION_KEY = "zp_school_asad_session_v4";
-    
-const DEFAULT_SCHOOL_PHOTO = "./file_00000003c48820b838f73530eea09a5.png?v=2";
+    const SCHOOL_INFO = {
+      name: "जिल्हा परिषद प्राथमिक शाळा, आसद",
+      taluka: "ता. कडेगाव, जि. सांगली",
+      udise: "27351104701",
+      motto: "एकच ध्यास गुणवत्ता विकास"
+    };
 
     const CLASSES = [
       { id: "1", label: "इयत्ता १ ली" },
@@ -142,1660 +72,403 @@ const DEFAULT_SCHOOL_PHOTO = "./file_00000003c48820b838f73530eea09a5.png?v=2";
       { id: "4", label: "इयत्ता ४ थी" }
     ];
 
-    const SUBJECTS = [
-      { key: "marathi", label: "मराठी" },
-      { key: "maths", label: "गणित" },
-      { key: "english", label: "इंग्रजी" },
-      { key: "evs", label: "परिसर अभ्यास" },
-      { key: "art", label: "कला" },
-      { key: "work", label: "कार्यानुभव" },
-      { key: "pe", label: "शारीरिक शिक्षण" }
-    ];
-
-    const FOUNDATIONAL_MONTHS = [
-      { key: "2026-07", label: "जुलै २०२६" },
-      { key: "2026-08", label: "ऑगस्ट २०२६" },
-      { key: "2026-09", label: "सप्टेंबर २०२६" },
-      { key: "2026-10", label: "ऑक्टोबर २०२६" },
-      { key: "2026-11", label: "नोव्हेंबर २०२६" },
-      { key: "2026-12", label: "डिसेंबर २०२६" }
-    ];
-
-    const FOUNDATIONAL_GROUPS = [
-      {
-        title: "मराठी (मूलभूत क्षमता)",
-        items: [
-          { key: "mr_read", label: "अक्षर व शब्द वाचन" },
-          { key: "mr_write", label: "शुद्धलेखन व वाक्य लेखन" },
-          { key: "mr_comp", label: "वाचून आकलन" }
-        ]
-      },
-      {
-        title: "गणित (मूलभूत क्षमता)",
-        items: [
-          { key: "ma_num", label: "संख्याज्ञान व मोजणी" },
-          { key: "ma_ops", label: "बेरीज-वजाबाकी क्रिया" },
-          { key: "ma_word", label: "शाब्दिक उदाहरणे" }
-        ]
-      },
-      {
-        title: "इंग्रजी (मूलभूत क्षमता)",
-        items: [
-          { key: "en_alpha", label: "मुळाक्षरे व ध्वनी" },
-          { key: "en_read", label: "सोपे शब्द वाचन" },
-          { key: "en_write", label: "सोपे लेखन व संवाद" }
-        ]
-      }
-    ];
-
-    function getTodayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
     }
 
     function getDefaultData() {
-      const today = getTodayISO();
       return {
-        schoolInfo: {
-          name: "जिल्हा परिषद शाळा आसद",
-          taluka: "ता. कडेगाव, जि. सांगली",
-          udise: "27351104701",
-          academicYear: "२०२६-२७",
-          photo: DEFAULT_SCHOOL_PHOTO
-        },
-              principal: {
-        name: "गोपाळ बाळकृष्ण पाटसुपे",
-        mobile: "9309736073",
-        password: "1234",
-        classId: "2",
-        mustChangePin: true
-      },
-      teachers: [
-        { id: "t1", name: "अंकिता संकेत जाधव", mobile: "9422530804", password: "1234", classId: "1", mustChangePin: true },
-        { id: "t2", name: "गोपाळ बाळकृष्ण पाटसुपे", mobile: "9309736073", password: "1234", classId: "2", mustChangePin: true },
-        { id: "t3", name: "सविता सुभाष सुतार", mobile: "9834868749", password: "1234", classId: "3", mustChangePin: true },
-        { id: "t4", name: "बाळासाहेब सुभाष चोपडे", mobile: "8766597277", password: "1234", classId: "4", mustChangePin: true }
-      ]          
-          
-        students: [
-          {
-            id: "s1",
-            name: "आरव संतोष पाटील",
-            motherName: "स्वाती संतोष पाटील",
-            dob: "2018-05-14",
-            classId: "2",
-            roll: 1,
-            parentMobile: "9822000003",
-            password: "1234",
-            teacherNote: "आरवचे मराठी वाचन आणि गणितातील प्रगती उत्तम आहे. घरी रोज १५ मिनिटे इंग्रजी वाचनाचा सराव घ्यावा.",
-            attendance: { [today]: "P", "2026-12-18": "P", "2026-12-17": "P", "2026-12-16": "A", "2026-12-15": "P" },
-            marks: { marathi: 46, maths: 44, english: 40, evs: 45, art: 48, work: 46, pe: 47 },
-            grades: { marathi: "PS", maths: "PS", english: "AS", evs: "PS", art: "PS", work: "PS", pe: "PS" },
-            foundational: {
-              "2026-12": {
-                mr_read: "PS", mr_write: "PS", mr_comp: "PS",
-                ma_num: "PS", ma_ops: "PS", ma_word: "AS",
-                en_alpha: "PS", en_read: "AS", en_write: "AS",
-                remark: "मराठी व गणित क्षमता पूर्ण साध्य होत आहेत."
-              }
-            }
-          },
-          {
-            id: "s2",
-            name: "सई गणेश कुलकर्णी",
-            motherName: "प्रिया गणेश कुलकर्णी",
-            dob: "2018-08-22",
-            classId: "2",
-            roll: 2,
-            parentMobile: "9822000022",
-            password: "1234",
-            teacherNote: "सर्व उपक्रमांत उत्साहाने सहभाग घेते. हस्ताक्षर सुंदर आहे.",
-            attendance: { [today]: "P", "2026-12-18": "P", "2026-12-17": "P", "2026-12-16": "P", "2026-12-15": "P" },
-            marks: { marathi: 48, maths: 45, english: 44, evs: 47, art: 49, work: 48, pe: 46 },
-            grades: { marathi: "PS", maths: "PS", english: "PS", evs: "PS", art: "PS", work: "PS", pe: "PS" },
-            foundational: {
-              "2026-12": {
-                mr_read: "PS", mr_write: "PS", mr_comp: "PS",
-                ma_num: "PS", ma_ops: "PS", ma_word: "PS",
-                en_alpha: "PS", en_read: "PS", en_write: "AS",
-                remark: "उत्कृष्ट प्रगती, वाचनाची गती छान आहे."
-              }
-            }
-          },
-          {
-            id: "s3",
-            name: "अन्वय प्रवीण मोरे",
-            motherName: "अर्चना प्रवीण मोरे",
-            dob: "2019-03-10",
-            classId: "1",
-            roll: 1,
-            parentMobile: "9822000023",
-            password: "1234",
-            teacherNote: "मुळाक्षरांची ओळख छान झाली आहे. नियमित उपस्थिती ठेवावी.",
-            attendance: { [today]: "P", "2026-12-18": "A", "2026-12-17": "P" },
-            marks: { marathi: 38, maths: 36, english: 34, evs: 40, art: 45, work: 42, pe: 44 },
-            grades: { marathi: "AS", maths: "AS", english: "AS", evs: "PS", art: "PS", work: "PS", pe: "PS" },
-            foundational: {
-              "2026-12": {
-                mr_read: "AS", mr_write: "AS", mr_comp: "AS",
-                ma_num: "PS", ma_ops: "AS", ma_word: "A",
-                en_alpha: "AS", en_read: "A", en_write: "A",
-                remark: "जोडाक्षर व सोप्या बेरीज सरावाची गरज आहे."
-              }
-            }
-          },
-          {
-            id: "s4",
-            name: "स्वरा महादेव चव्हाण",
-            motherName: "कविता महादेव चव्हाण",
-            dob: "2017-11-05",
-            classId: "3",
-            roll: 1,
-            parentMobile: "9822000024",
-            password: "1234",
-            teacherNote: "गणितातील पाढे व शाब्दिक उदाहरणांचा सराव उत्तम सुरू आहे.",
-            attendance: { [today]: "P", "2026-12-18": "P", "2026-12-17": "P" },
-            marks: { marathi: 44, maths: 47, english: 41, evs: 45, art: 46, work: 44, pe: 48 },
-            grades: { marathi: "PS", maths: "PS", english: "AS", evs: "PS", art: "PS", work: "PS", pe: "PS" },
-            foundational: {
-              "2026-12": {
-                mr_read: "PS", mr_write: "PS", mr_comp: "PS",
-                ma_num: "PS", ma_ops: "PS", ma_word: "PS",
-                en_alpha: "PS", en_read: "PS", en_write: "AS",
-                remark: "चांगली प्रगती सुरू आहे."
-              }
-            }
-          },
-          {
-            id: "s5",
-            name: "वेदांत विकास पवार",
-            motherName: "सविता विकास पवार",
-            dob: "2016-01-28",
-            classId: "4",
-            roll: 1,
-            parentMobile: "9822000025",
-            password: "1234",
-            teacherNote: "शिष्यवृत्ती पूर्वतयारीसाठी उत्तम अभ्यास करत आहे.",
-            attendance: { [today]: "P", "2026-12-18": "P", "2026-12-17": "P" },
-            marks: { marathi: 45, maths: 46, english: 43, evs: 48, art: 45, work: 47, pe: 49 },
-            grades: { marathi: "PS", maths: "PS", english: "PS", evs: "PS", art: "PS", work: "PS", pe: "PS" },
-            foundational: {
-              "2026-12": {
-                mr_read: "PS", mr_write: "PS", mr_comp: "PS",
-                ma_num: "PS", ma_ops: "PS", ma_word: "PS",
-                en_alpha: "PS", en_read: "PS", en_write: "PS",
-                remark: "सर्व मूलभूत क्षमता पूर्ण साध्य."
-              }
-            }
-          }
+        users: [
+          { id: "hm", name: "गोपाळ बाळकृष्ण पाटसुपे", role: "headmaster", roleLabel: "मुख्याध्यापक", assignedClass: "2", phone: "9000000001", pin: "1234", mustChangePin: true },
+          { id: "t1", name: "शिक्षक - इयत्ता १ ली", role: "teacher", roleLabel: "सहाय्यक शिक्षक", assignedClass: "1", phone: "9000000002", pin: "1234", mustChangePin: true },
+          { id: "t3", name: "शिक्षक - इयत्ता ३ री", role: "teacher", roleLabel: "सहाय्यक शिक्षक", assignedClass: "3", phone: "9000000003", pin: "1234", mustChangePin: true },
+          { id: "t4", name: "शिक्षक - इयत्ता ४ थी", role: "teacher", roleLabel: "सहाय्यक शिक्षक", assignedClass: "4", phone: "9000000004", pin: "1234", mustChangePin: true }
         ],
-        homework: [
-          { id: "h1", classId: "2", date: today, subject: "मराठी", text: "पान क्र. ३२ वरील कविता वाचून वहीत सुंदर अक्षरात लिहा." },
-          { id: "h2", classId: "2", date: today, subject: "गणित", text: "२ अंकी बेरजेची १० उदाहरणे सोडवून आणा." },
-          { id: "h3", classId: "1", date: today, subject: "मराठी", text: "अ ते ज्ञ पर्यंतचे स्वर व व्यंजने वाचून सराव करा." }
-        ],
-        activities: [
-          { id: "a1", classId: "ALL", date: today, title: "आनंदी वाचू, आनंदे शिकू - वाचन तासिका", desc: "सर्व वर्गातील विद्यार्थ्यांनी गोष्टींच्या पुस्तकांचे गटात वाचन केले." },
-          { id: "a2", classId: "2", date: "2026-12-18", title: "परिसर स्वच्छता व वृक्ष संवर्धन", desc: "शाळेच्या आवारातील रोपांना पाणी देणे व स्वच्छता उपक्रम राबवला." }
-        ],
-        holidays: [
-          { id: "hol1", date: "2026-12-25", reason: "नाताळ (ख्रिसमस) सुट्टी", details: "२५ डिसेंबर रोजी शाळेस सार्वजनिक सुट्टी राहील. २६ डिसेंबर रोजी शाळा नियमित वेळेवर भरेल." },
-          { id: "hol2", date: "2027-01-26", reason: "प्रजासत्ताक दिन", details: "सकाळी ७:३० वाजता ध्वजारोहण कार्यक्रमास सर्व विद्यार्थ्यांनी गणवेशात उपस्थित राहावे." }
+        students: [],
+        attendance: {},
+        notices: [
+          { id: "n1", date: new Date().toLocaleDateString("mr-IN"), text: "माझी शाळा - माझी गुणवत्ता विकास अभियान सुरू आहे." }
         ]
       };
     }
 
-    // =========================================================================
-    // STATE & HELPERS
-    // =========================================================================
     function loadData() {
-      const raw = safeGetItem(STORAGE_KEY);
+      const raw = safeGet(STORAGE_KEY);
       if (!raw) {
-        const d = getDefaultData();
-        safeSetItem(STORAGE_KEY, JSON.stringify(d));
-        return d;
+        const def = getDefaultData();
+        safeSet(STORAGE_KEY, JSON.stringify(def));
+        return def;
       }
-      try {
-        return JSON.parse(raw);
-      } catch (e) {
-        const d = getDefaultData();
-        safeSetItem(STORAGE_KEY, JSON.stringify(d));
-        return d;
-      }
+      try { return JSON.parse(raw); } catch (e) { return getDefaultData(); }
     }
 
-    function loadSession() {
-      const raw = safeGetItem(SESSION_KEY);
-      if (!raw) return null;
-      try {
-        return JSON.parse(raw);
-      } catch (e) {
-        return null;
-      }
+    function saveData(data) {
+      safeSet(STORAGE_KEY, JSON.stringify(data));
     }
 
-    const state = {
-      data: loadData(),
-      currentUser: loadSession(),
-      activeTab: "attendance",
-      selectedClassId: "2",
-      selectedDate: getTodayISO(),
-      selectedFoundationalMonth: "2026-12",
-      loginRole: "PRINCIPAL",
-      loginError: ""
-    };
-
-    function saveData() {
-      safeSetItem(STORAGE_KEY, JSON.stringify(state.data));
+    function getSession() {
+      const raw = safeGet(SESSION_KEY);
+      try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
     }
 
-    function saveSession(user) {
-      state.currentUser = user;
-      if (user) safeSetItem(SESSION_KEY, JSON.stringify(user));
-      else safeRemoveItem(SESSION_KEY);
+    function setSession(user) {
+      safeSet(SESSION_KEY, JSON.stringify(user));
+    }
+
+    function clearSession() {
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     }
 
     function showToast(msg, type = "success") {
-      const t = document.getElementById("toast");
-      if (!t) return;
-      t.textContent = msg;
-      t.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl text-white text-xs sm:text-sm font-bold shadow-xl transition-all no-print ${
-        type === "error" ? "bg-rose-600" : "bg-emerald-600"
-      }`;
-      t.classList.remove("hidden");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-white text-sm font-bold shadow-lg no-print " +
+        (type === "error" ? "bg-red-600" : "bg-emerald-600");
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
-    function getClassLabel(cid) {
-      const c = CLASSES.find(x => x.id === String(cid));
-      return c ? c.label : `इयत्ता ${cid}`;
-    }
-
-    function formatDateMarathi(iso) {
-      if (!iso) return "-";
-      const p = iso.split("-");
-      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
-    }
-
-    function getAttendanceSummary(student) {
-      const att = student.attendance || {};
-      const keys = Object.keys(att);
-      const total = keys.length;
-      const present = keys.filter(k => att[k] === "P").length;
-      const absent = keys.filter(k => att[k] === "A").length;
-      const pct = total > 0 ? Math.round((present / total) * 100) : 0;
-      return { total, present, absent, pct };
-    }
-
-    function ensureStudentSubjects(student) {
-      if (!student.marks) student.marks = {};
-      if (!student.grades) student.grades = {};
-      SUBJECTS.forEach(s => {
-        if (typeof student.marks[s.key] !== "number") student.marks[s.key] = 40;
-        if (!student.grades[s.key]) student.grades[s.key] = "PS";
-      });
-    }
-
-    function ensureFoundationalRecord(student, monthKey) {
-      if (!student.foundational) student.foundational = {};
-      if (!student.foundational[monthKey]) {
-        const rec = { remark: "" };
-        FOUNDATIONAL_GROUPS.forEach(g => g.items.forEach(it => { rec[it.key] = "AS"; }));
-        student.foundational[monthKey] = rec;
-      }
-      return student.foundational[monthKey];
-    }
-
-    function getOverallGrade(pct) {
-      if (pct >= 85) return "अ+ (उत्कृष्ट)";
-      if (pct >= 70) return "अ (उत्तम)";
-      if (pct >= 55) return "ब (चांगली)";
-      if (pct >= 40) return "क (सरावाची गरज)";
-      return "ड (विशेष मार्गदर्शन आवश्यक)";
-    }
-
-    function closeModal() {
-      const m = document.getElementById("modal-root");
-      if (m) {
-        m.classList.add("hidden");
-        m.innerHTML = "";
-      }
-    }
-
-    // =========================================================================
-    // WHATSAPP & SHARE HELPERS
-    // =========================================================================
-    function openWhatsApp(mobile, text) {
-      const clean = String(mobile || "").replace(/\D/g, "");
-      const url = clean.length === 10
-        ? `https://wa.me/91${clean}?text=${encodeURIComponent(text)}`
-        : `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-
-    window.sendAttendanceWhatsApp = function(studentId) {
-      const s = state.data.students.find(x => x.id === studentId);
-      if (!s) return;
-      const st = (s.attendance && s.attendance[state.selectedDate]) || "P";
-      const statusText = st === "P" ? "उपस्थित ✅" : "गैरहजर ❌";
-      const msg = `नमस्कार पालक,\n\n*${state.data.schoolInfo.name}*\nदिनांक: ${formatDateMarathi(state.selectedDate)}\nविद्यार्थी: *${s.name}* (${getClassLabel(s.classId)})\nआजची उपस्थिती: *${statusText}*\n\nधन्यवाद!`;
-      openWhatsApp(s.parentMobile, msg);
+    // =====================================================
+    // UI STATE
+    // =====================================================
+    let state = {
+      data: loadData(),
+      user: getSession(),
+      tab: "dashboard",
+      selectedClass: "2"
     };
 
-    window.sendProgressWhatsApp = function(studentId) {
-      const s = state.data.students.find(x => x.id === studentId);
-      if (!s) return;
-      ensureStudentSubjects(s);
-      const total = SUBJECTS.reduce((acc, sub) => acc + (s.marks[sub.key] || 0), 0);
-      const maxTotal = SUBJECTS.length * 50;
-      const pct = Math.round((total / maxTotal) * 100);
-      const att = getAttendanceSummary(s);
-      const msg = `नमस्कार पालक,\n\n*${state.data.schoolInfo.name}* (U-DISE: ${state.data.schoolInfo.udise})\n*विद्यार्थी प्रगती अहवाल*\nनाव: ${s.name} (${getClassLabel(s.classId)})\nउपस्थिती: ${att.present}/${att.total} दिवस (${att.pct}%)\nएकूण गुण: ${total}/${maxTotal} (${pct}%)\nश्रेणी: ${getOverallGrade(pct)}\nअभिप्राय: ${s.teacherNote || "उत्तम प्रगती सुरू आहे."}`;
-      openWhatsApp(s.parentMobile, msg);
-    };
+    function renderHeader() {
+      return `
+        <header class="bg-school-blue text-white shadow-md sticky top-0 z-30">
+          <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img src="${DEFAULT_SCHOOL_PHOTO}" alt="शाळा लोगो"
+                   onerror="this.style.display='none'"
+                   class="w-11 h-11 rounded-full bg-white p-0.5 object-cover border border-white/40" />
+              <div>
+                <h1 class="text-base sm:text-lg font-extrabold leading-tight">${SCHOOL_INFO.name}</h1>
+                <p class="text-[11px] text-amber-300 font-semibold">${SCHOOL_INFO.motto} | U-DISE: ${SCHOOL_INFO.udise}</p>
+              </div>
+            </div>
+            ${state.user ? `
+              <button onclick="handleLogout()" class="bg-white/15 hover:bg-white/25 text-xs font-bold px-3 py-1.5 rounded-lg border border-white/25">
+                बाहेर पडा
+              </button>
+            ` : ''}
+          </div>
+        </header>
+      `;
+    }
 
-    window.sendFoundationalWhatsApp = function(studentId) {
-      const s = state.data.students.find(x => x.id === studentId);
-      if (!s) return;
-      const mKey = state.selectedFoundationalMonth;
-      const mObj = FOUNDATIONAL_MONTHS.find(m => m.key === mKey);
-      const rec = ensureFoundationalRecord(s, mKey);
-      let lines = `नमस्कार पालक,\n\n*${state.data.schoolInfo.name}*\n*आनंदी वाचू, आनंदे शिकू, गुणवत्ता साधू*\nमहिना: ${mObj ? mObj.label : mKey}\nविद्यार्थी: ${s.name} (${getClassLabel(s.classId)})\n`;
-      FOUNDATIONAL_GROUPS.forEach(g => {
-        lines += `\n*${g.title}*:\n`;
-        g.items.forEach(it => { lines += `• ${it.label}: ${rec[it.key]}\n`; });
-      });
-      if (rec.remark) lines += `\nअभिप्राय: ${rec.remark}`;
-      openWhatsApp(s.parentMobile, lines);
-    };
-
-    window.shareHolidayWhatsApp = function(holId) {
-      const h = state.data.holidays.find(x => x.id === holId);
-      if (!h) return;
-      const msg = `नमस्कार पालक,\n\n*${state.data.schoolInfo.name}*\n*शाळेच्या सुट्टीची सूचना*\nदिनांक: ${formatDateMarathi(h.date)}\nकारण: ${h.reason}\n${h.details || ""}`;
-      if (navigator.share) {
-        navigator.share({ title: "शाळेची सुट्टी", text: msg }).catch(() => openWhatsApp("", msg));
-      } else {
-        openWhatsApp("", msg);
-      }
-    };
-
-    // =========================================================================
-    // COMPREHENSIVE A4 REPORT CARD (PDF / PRINT / SHARE)
-    // =========================================================================
-    function buildComprehensiveReportMarkup(student, monthKey) {
-      ensureStudentSubjects(student);
-      const info = state.data.schoolInfo;
-      const att = getAttendanceSummary(student);
-      const totalMarks = SUBJECTS.reduce((sum, s) => sum + (student.marks[s.key] || 0), 0);
-      const maxMarks = SUBJECTS.length * 50;
-      const pct = Math.round((totalMarks / maxMarks) * 100);
-      const gradeLabel = getOverallGrade(pct);
-      const fRec = ensureFoundationalRecord(student, monthKey);
-      const fMonth = FOUNDATIONAL_MONTHS.find(m => m.key === monthKey);
+    function renderLogin() {
+      const options = state.data.users.map(u => `
+        <option value="${u.id}">${u.name} (${u.roleLabel} - इयत्ता ${u.assignedClass})</option>
+      `).join("");
 
       return `
-        <div id="report-card-pdf-content" class="print-card bg-white border border-slate-300 rounded-2xl p-4 sm:p-6 text-slate-900 space-y-4">
-          <!-- Header -->
-          <div class="flex items-center gap-3 sm:gap-4 border-b-2 border-school-blue pb-3">
-            <img src="${info.photo || DEFAULT_SCHOOL_PHOTO}" onerror="this.src='${DEFAULT_SCHOOL_PHOTO}'" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-slate-300 shrink-0" />
-            <div class="flex-1 text-center">
-              <h2 class="text-lg sm:text-xl font-extrabold text-school-blue">${info.name}</h2>
-              <p class="text-xs sm:text-sm font-semibold text-slate-700">${info.taluka}</p>
-              <p class="text-[11px] sm:text-xs font-bold text-slate-600 mt-0.5">U-DISE क्रमांक: ${info.udise} | शैक्षणिक वर्ष: ${info.academicYear}</p>
-              <div class="inline-block mt-1.5 px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold border border-amber-300">
-                विद्यार्थी सर्वसमावेशक प्रगती पत्रक
-              </div>
-            </div>
-          </div>
-
-          <!-- Student Info Table -->
-          <table class="w-full text-xs border-collapse border border-slate-300">
-            <tbody>
-              <tr>
-                <td class="border border-slate-300 bg-slate-100 font-bold p-1.5 w-1/4">विद्यार्थ्याचे नाव</td>
-                <td class="border border-slate-300 p-1.5 font-bold text-school-blue w-1/4">${student.name}</td>
-                <td class="border border-slate-300 bg-slate-100 font-bold p-1.5 w-1/4">इयत्ता व हजेरी क्र.</td>
-                <td class="border border-slate-300 p-1.5 font-semibold w-1/4">${getClassLabel(student.classId)} (क्र. ${student.roll})</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 bg-slate-100 font-bold p-1.5">आईचे नाव</td>
-                <td class="border border-slate-300 p-1.5">${student.motherName || "-"}</td>
-                <td class="border border-slate-300 bg-slate-100 font-bold p-1.5">जन्मतारीख</td>
-                <td class="border border-slate-300 p-1.5">${formatDateMarathi(student.dob)}</td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 bg-slate-100 font-bold p-1.5">पालक मोबाईल</td>
-                <td class="border border-slate-300 p-1.5">${student.parentMobile || "-"}</td>
-                <td class="border border-slate-300 bg-slate-100 font-bold p-1.5">एकूण श्रेणी</td>
-                <td class="border border-slate-300 p-1.5 font-bold text-emerald-700">${gradeLabel}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <!-- Attendance Summary -->
-          <div>
-            <h3 class="text-xs font-extrabold text-school-blue mb-1.5 uppercase">१. उपस्थिती सारांश</h3>
-            <div class="grid grid-cols-4 gap-2 text-center text-xs">
-              <div class="border border-slate-300 rounded-lg p-2 bg-slate-50">
-                <p class="text-[10px] text-slate-600 font-semibold">एकूण कार्यदिवस</p>
-                <p class="text-base font-extrabold text-slate-900">${att.total}</p>
-              </div>
-              <div class="border border-emerald-300 rounded-lg p-2 bg-emerald-50">
-                <p class="text-[10px] text-emerald-800 font-semibold">हजर दिवस</p>
-                <p class="text-base font-extrabold text-emerald-700">${att.present}</p>
-              </div>
-              <div class="border border-rose-300 rounded-lg p-2 bg-rose-50">
-                <p class="text-[10px] text-rose-800 font-semibold">गैरहजर दिवस</p>
-                <p class="text-base font-extrabold text-rose-700">${att.absent}</p>
-              </div>
-              <div class="border border-blue-300 rounded-lg p-2 bg-blue-50">
-                <p class="text-[10px] text-blue-800 font-semibold">उपस्थिती टक्केवारी</p>
-                <p class="text-base font-extrabold text-school-blue">${att.pct}%</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- 7-Subject Marks Table -->
-          <div>
-            <h3 class="text-xs font-extrabold text-school-blue mb-1.5">२. विषयनिहाय परीक्षा गुणदान (७ विषय)</h3>
-            <table class="w-full text-xs border-collapse border border-slate-300">
-              <thead class="bg-slate-100">
-                <tr>
-                  <th class="border border-slate-300 p-1.5 text-left">विषय</th>
-                  <th class="border border-slate-300 p-1.5 text-center w-20">कमाल गुण</th>
-                  <th class="border border-slate-300 p-1.5 text-center w-20">प्राप्त गुण</th>
-                  <th class="border border-slate-300 p-1.5 text-center w-24">स्तर (PS/AS/A)</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${SUBJECTS.map(sub => {
-                  const g = student.grades[sub.key] || "PS";
-                  const gLabel = g === "PS" ? "PS (पूर्ण साध्य)" : g === "AS" ? "AS (आंशिक साध्य)" : "A (अनुपस्थित)";
-                  return `
-                    <tr>
-                      <td class="border border-slate-300 p-1.5 font-semibold">${sub.label}</td>
-                      <td class="border border-slate-300 p-1.5 text-center">50</td>
-                      <td class="border border-slate-300 p-1.5 text-center font-bold">${student.marks[sub.key] || 0}</td>
-                      <td class="border border-slate-300 p-1.5 text-center font-bold ${g === "PS" ? "text-emerald-700" : g === "AS" ? "text-amber-700" : "text-rose-700"}">${gLabel}</td>
-                    </tr>
-                  `;
-                }).join("")}
-                <tr class="bg-blue-50 font-extrabold">
-                  <td class="border border-slate-300 p-1.5">एकूण गुण व टक्केवारी</td>
-                  <td class="border border-slate-300 p-1.5 text-center">${maxMarks}</td>
-                  <td class="border border-slate-300 p-1.5 text-center">${totalMarks}</td>
-                  <td class="border border-slate-300 p-1.5 text-center text-school-blue">${pct}%</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Foundational Competency Summary -->
-          <div>
-            <h3 class="text-xs font-extrabold text-school-blue mb-1.5">३. आनंदी वाचू, आनंदे शिकू, गुणवत्ता साधू (${fMonth ? fMonth.label : monthKey})</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              ${FOUNDATIONAL_GROUPS.map(g => `
-                <div class="border border-slate-300 rounded-lg p-2 bg-slate-50">
-                  <p class="text-[11px] font-bold text-slate-800 border-b border-slate-200 pb-1 mb-1">${g.title}</p>
-                  ${g.items.map(it => {
-                    const st = fRec[it.key] || "AS";
-                    return `<div class="flex justify-between items-center text-[10px] py-0.5">
-                      <span>${it.label}</span>
-                      <span class="font-bold px-1.5 rounded ${st === "PS" ? "bg-emerald-100 text-emerald-800" : st === "AS" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800"}">${st}</span>
-                    </div>`;
-                  }).join("")}
-                </div>
-              `).join("")}
-            </div>
-            ${fRec.remark ? `<p class="text-[11px] mt-1.5 bg-amber-50 border border-amber-200 p-2 rounded-lg"><strong>मासिक गुणवत्ता अभिप्राय:</strong> ${fRec.remark}</p>` : ""}
-          </div>
-
-          <!-- Teacher Special Remark -->
-          <div class="border border-slate-300 rounded-lg p-2.5 bg-slate-50">
-            <p class="text-xs font-bold text-school-blue mb-0.5">४. शिक्षकांचा विशेष अभिप्राय / पालकांसाठी सूचना:</p>
-            <p class="text-xs text-slate-800">${student.teacherNote || "विद्यार्थ्याची प्रगती समाधानकारक असून नियमित सराव सुरू ठेवावा."}</p>
-          </div>
-
-          <!-- Signature Block -->
-          <div class="grid grid-cols-3 gap-4 pt-8 text-center text-xs font-bold text-slate-700">
-            <div><div class="border-t border-slate-400 pt-1">पालकाची स्वाक्षरी</div></div>
-            <div><div class="border-t border-slate-400 pt-1">वर्ग शिक्षकाची स्वाक्षरी</div></div>
-            <div><div class="border-t border-slate-400 pt-1">मुख्याध्यापकाची स्वाक्षरी</div></div>
-          </div>
-        </div>
-      `;
-    }
-
-    window.downloadStudentPDF = function(studentId) {
-      const s = state.data.students.find(x => x.id === studentId);
-      const el = document.getElementById("report-card-pdf-content");
-      if (!s || !el) return;
-      const safeName = s.name.replace(/\s+/g, "_");
-      if (typeof html2pdf !== "undefined") {
-        showToast("PDF तयार होत आहे...");
-        html2pdf().set({
-          margin: 6,
-          filename: `${safeName}_ReportCard.pdf`,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        }).from(el).save().then(() => {
-          showToast("PDF डाउनलोड झाली!");
-        }).catch(() => {
-          window.print();
-        });
-      } else {
-        window.print();
-      }
-    };
-
-    window.shareReportCard = function(studentId) {
-      const s = state.data.students.find(x => x.id === studentId);
-      if (!s) return;
-      if (navigator.share) {
-        const total = SUBJECTS.reduce((acc, sub) => acc + (s.marks[sub.key] || 0), 0);
-        const pct = Math.round((total / (SUBJECTS.length * 50)) * 100);
-        navigator.share({
-          title: `${s.name} - प्रगती पत्रक`,
-          text: `${state.data.schoolInfo.name}\nविद्यार्थी: ${s.name} (${getClassLabel(s.classId)})\nटक्केवारी: ${pct}% (${getOverallGrade(pct)})`
-        }).catch(() => window.sendProgressWhatsApp(studentId));
-      } else {
-        window.sendProgressWhatsApp(studentId);
-      }
-    };
-
-    window.openReportCardModal = function(studentId) {
-      const s = state.data.students.find(x => x.id === studentId);
-      if (!s) return;
-      const modal = document.getElementById("modal-root");
-      modal.classList.remove("hidden");
-      modal.innerHTML = `
-        <div class="bg-slate-100 w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden max-h-[94vh] flex flex-col">
-          <div class="bg-school-blue text-white p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 no-print">
-            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
-              <i data-lucide="file-text" class="w-5 h-5"></i> सर्वसमावेशक प्रगती पत्रक (PDF / प्रिंट)
-            </h3>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="downloadStudentPDF('${s.id}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-xs font-bold flex items-center gap-1">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> PDF डाउनलोड करा
-              </button>
-              <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1">
-                <i data-lucide="printer" class="w-3.5 h-3.5"></i> प्रिंट काढा
-              </button>
-              <button onclick="shareReportCard('${s.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold flex items-center gap-1">
-                <i data-lucide="share-2" class="w-3.5 h-3.5"></i> शेअर करा
-              </button>
-              <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-          </div>
-          <div class="p-3 sm:p-5 overflow-y-auto flex-1">
-            ${buildComprehensiveReportMarkup(s, state.selectedFoundationalMonth)}
-          </div>
-        </div>
-      `;
-      lucide.createIcons();
-    };
-
-    // =========================================================================
-    // LOGIN & LOGOUT (3 SEPARATE ROLE TABS)
-    // =========================================================================
-    window.selectLoginRole = function(role) {
-      state.loginRole = role;
-      state.loginError = "";
-      render();
-    };
-
-    window.quickFillLogin = function(mobile, password) {
-      const m = document.getElementById("login-mobile");
-      const p = document.getElementById("login-password");
-      if (m) m.value = mobile;
-      if (p) p.value = password;
-    };
-
-    window.handleLoginSubmit = function(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      const mobile = ((document.getElementById("login-mobile") || {}).value || "").replace(/\s+/g, "").trim();
-      const password = ((document.getElementById("login-password") || {}).value || "").trim();
-      const role = state.loginRole || "PRINCIPAL";
-
-      if (!mobile || !password) {
-        state.loginError = "कृपया मोबाईल नंबर आणि पासवर्ड दोन्ही भरा.";
-        render();
-        return false;
-      }
-
-      if (role === "PRINCIPAL") {
-        if (state.data.principal.mobile === mobile && state.data.principal.password === password) {
-          state.loginError = "";
-          state.activeTab = "attendance";
-          state.selectedClassId = "2";
-          saveSession({ role: "PRINCIPAL", name: state.data.principal.name, mobile });
-          showToast("मुख्याध्यापक लॉगिन यशस्वी!");
-          render();
-          return false;
-        }
-        state.loginError = "मुख्याध्यापक खात्यासाठी चुकीचा मोबाईल नंबर किंवा पासवर्ड.";
-        render();
-        return false;
-      }
-
-      if (role === "TEACHER") {
-        const teacher = state.data.teachers.find(t => t.mobile === mobile && t.password === password);
-        if (teacher) {
-          state.loginError = "";
-          state.activeTab = "attendance";
-          state.selectedClassId = teacher.classId;
-          saveSession({ role: "TEACHER", id: teacher.id, name: teacher.name, mobile, classId: teacher.classId });
-          showToast(`${teacher.name} यांचे स्वागत आहे!`);
-          render();
-          return false;
-        }
-        state.loginError = "शिक्षक खात्यासाठी चुकीचा मोबाईल नंबर किंवा पासवर्ड.";
-        render();
-        return false;
-      }
-
-      if (role === "PARENT") {
-        const student = state.data.students.find(s => s.parentMobile === mobile && s.password === password);
-        if (student) {
-          state.loginError = "";
-          state.activeTab = "report";
-          state.selectedClassId = student.classId;
-          saveSession({ role: "PARENT", studentId: student.id, name: `${student.name} (पालक)`, mobile, classId: student.classId });
-          showToast("विद्यार्थी / पालक लॉगिन यशस्वी!");
-          render();
-          return false;
-        }
-        state.loginError = "विद्यार्थी / पालक खात्यासाठी चुकीचा मोबाईल नंबर किंवा पासवर्ड.";
-        render();
-        return false;
-      }
-
-      return false;
-    };
-
-    window.handleLogout = function() {
-      saveSession(null);
-      state.loginError = "";
-      closeModal();
-      render();
-    };
-
-    function renderLoginScreen() {
-      const info = state.data.schoolInfo;
-      const role = state.loginRole || "PRINCIPAL";
-      const roleMeta = {
-        PRINCIPAL: {
-          title: "मुख्याध्यापक लॉगिन",
-          desc: "संपूर्ण शाळेचे (इयत्ता १ ते ४) सर्व वर्ग, शिक्षक व विद्यार्थी व्यवस्थापन",
-          demoMobile: "9822000001",
-          demoPass: "1234",
-          btnClass: "bg-school-blue hover:bg-blue-900",
-          tabActive: "bg-school-blue text-white border-school-blue shadow-sm",
-          badge: "bg-blue-50 text-school-blue border-blue-200"
-        },
-        TEACHER: {
-          title: "शिक्षक लॉगिन",
-          desc: "फक्त तुमच्या नेमलेल्या वर्गाची हजेरी, अभ्यास, उपक्रम व गुणदान",
-          demoMobile: "9822000002",
-          demoPass: "1234",
-          btnClass: "bg-school-teal hover:bg-teal-800",
-          tabActive: "bg-school-teal text-white border-school-teal shadow-sm",
-          badge: "bg-teal-50 text-school-teal border-teal-200"
-        },
-        PARENT: {
-          title: "विद्यार्थी / पालक लॉगिन",
-          desc: "फक्त तुमच्या पाल्याची उपस्थिती, प्रगती, अभ्यास व प्रगती पत्रक",
-          demoMobile: "9822000003",
-          demoPass: "1234",
-          btnClass: "bg-brand-600 hover:bg-brand-700",
-          tabActive: "bg-brand-600 text-white border-brand-600 shadow-sm",
-          badge: "bg-orange-50 text-brand-700 border-orange-200"
-        }
-      }[role];
-
-      return `
-        <div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-school-blue to-teal-800">
-          <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
-            <div class="bg-school-blue text-white p-6 text-center space-y-2">
-              <img src="${info.photo || DEFAULT_SCHOOL_PHOTO}" onerror="this.src='${DEFAULT_SCHOOL_PHOTO}'" class="w-20 h-20 rounded-2xl object-cover border-2 border-white/80 mx-auto shadow-lg bg-white" />
-              <h1 class="text-xl font-extrabold leading-tight">${info.name}</h1>
-              <p class="text-xs text-blue-200">${info.taluka} • U-DISE: ${info.udise}</p>
+        ${renderHeader()}
+        <main class="flex-1 flex items-center justify-center p-4">
+          <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+            <div class="text-center mb-5">
+              <img src="${DEFAULT_SCHOOL_PHOTO}" alt="शाळा लोगो"
+                   onerror="this.style.display='none'"
+                   class="w-20 h-20 mx-auto rounded-full object-cover border-2 border-school-blue mb-3 bg-slate-100" />
+              <h2 class="text-xl font-extrabold text-school-blue">${SCHOOL_INFO.name}</h2>
+              <p class="text-xs text-slate-500 font-semibold mt-0.5">${SCHOOL_INFO.taluka}</p>
+              <span class="inline-block mt-2 px-3 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-xs font-bold">
+                ${SCHOOL_INFO.motto}
+              </span>
             </div>
 
-            <div class="px-5 pt-5">
-                        <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="selectLoginRole('PRINCIPAL')" class="px-2 py-3 rounded-2xl border text-center transition-all ${state.loginRole === 'PRINCIPAL' ? 'bg-brand-600 text-white border-brand-600 shadow-md font-bold' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
-              <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100 overflow-hidden">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-brand-600">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                  <path d="M12 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
-                </svg>
-              </div>
-              <span class="text-xs leading-tight block">मुख्याध्यापक<br>लॉगिन</span>
-            </button>
-
-            <button type="button" onclick="selectLoginRole('TEACHER')" class="px-2 py-3 rounded-2xl border text-center transition-all ${state.loginRole === 'TEACHER' ? 'bg-teal-700 text-white border-teal-700 shadow-md font-bold' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
-              <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-teal-50 flex items-center justify-center border border-teal-100 overflow-hidden">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-teal-700">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                </svg>
-              </div>
-              <span class="text-xs leading-tight block">शिक्षक<br>लॉगिन</span>
-            </button>
-
-            <button type="button" onclick="selectLoginRole('PARENT')" class="px-2 py-3 rounded-2xl border text-center transition-all ${state.loginRole === 'PARENT' ? 'bg-orange-600 text-white border-orange-600 shadow-md font-bold' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
-              <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-orange-50 flex items-center justify-center border border-orange-100 overflow-hidden">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-orange-600">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                  <circle cx="9" cy="7" r="4"/>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-              </div>
-              <span class="text-xs leading-tight block">विद्यार्थी /<br>पालक लॉगिन</span>
-            </button>
-          </div>
-
-                
-                  
-                
-                
-                  
-                
-                
-                  
-              
-              
-            </div>
-
-            <form onsubmit="return handleLoginSubmit(event)" class="p-6 pt-4 space-y-4">
-              <div class="p-3 rounded-2xl border text-center ${roleMeta.badge}">
-                <h2 class="text-sm font-extrabold">${roleMeta.title}</h2>
-                <p class="text-[11px] mt-0.5 opacity-90">${roleMeta.desc}</p>
-              </div>
-
-              ${state.loginError ? `
-                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-center">
-                  ${state.loginError}
-                </div>
-              ` : ""}
-
+            <form onsubmit="handleLogin(event)" class="space-y-4">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">मोबाईल नंबर (१० अंकी)</label>
-                <input id="login-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="मोबाईल नंबर टाका" required
-                  class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-school-blue" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">पासवर्ड</label>
-                <input id="login-password" type="password" placeholder="पासवर्ड टाका" required
-                  class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-school-blue" />
-              </div>
-
-              <button type="submit" class="w-full py-3 rounded-2xl text-white font-extrabold text-sm shadow-lg transition ${roleMeta.btnClass}">
-                ${roleMeta.title} करा
-              </button>
-
-              
-                
-                  
-                
-    
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // TAB ACTIONS & CRUD MODALS
-    // =========================================================================
-    window.switchTab = function(tab) { state.activeTab = tab; render(); };
-    window.changeClassFilter = function(cid) { state.selectedClassId = cid; render(); };
-    window.changeDateFilter = function(d) { state.selectedDate = d; render(); };
-    window.changeFoundationalMonth = function(m) { state.selectedFoundationalMonth = m; render(); };
-
-    window.setAttendance = function(studentId, status) {
-      const s = state.data.students.find(x => x.id === studentId);
-      if (!s) return;
-      if (!s.attendance) s.attendance = {};
-      s.attendance[state.selectedDate] = status;
-      saveData();
-      showToast(`${s.name}: ${status === "P" ? "उपस्थित" : "गैरहजर"} नोंदवले.`);
-      render();
-    };
-
-    window.setFoundationalStatus = function(studentId, compKey, val) {
-      const s = state.data.students.find(x => x.id === studentId);
-      if (!s) return;
-      ensureFoundationalRecord(s, state.selectedFoundationalMonth)[compKey] = val;
-      saveData();
-      render();
-    };
-
-    window.saveFoundationalRemark = function(studentId) {
-      const s = state.data.students.find(x => x.id === studentId);
-      const inp = document.getElementById(`frem-${studentId}`);
-      if (!s || !inp) return;
-      ensureFoundationalRecord(s, state.selectedFoundationalMonth).remark = inp.value.trim();
-      saveData();
-      showToast("अभिप्राय सेव्ह झाला.");
-    };
-
-    window.openMarksModal = function(studentId) {
-      const s = state.data.students.find(x => x.id === studentId);
-      if (!s) return;
-      ensureStudentSubjects(s);
-      const modal = document.getElementById("modal-root");
-      modal.classList.remove("hidden");
-      modal.innerHTML = `
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-          <div class="bg-school-teal text-white p-4 flex items-center justify-between">
-            <h3 class="font-bold text-sm sm:text-base">${s.name} - ७ विषय गुणदान</h3>
-            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-          <form onsubmit="return saveMarksForm(event, '${s.id}')" class="p-4 overflow-y-auto space-y-3">
-            ${SUBJECTS.map(sub => `
-              <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                <div class="col-span-5 font-bold text-xs sm:text-sm text-slate-800">${sub.label}</div>
-                <div class="col-span-3">
-                  <input id="mk-${sub.key}" type="number" min="0" max="50" value="${s.marks[sub.key]}" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-center" />
-                </div>
-                <div class="col-span-4">
-                  <select id="gr-${sub.key}" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">
-                    <option value="PS" ${s.grades[sub.key] === "PS" ? "selected" : ""}>PS (पूर्ण साध्य)</option>
-                    <option value="AS" ${s.grades[sub.key] === "AS" ? "selected" : ""}>AS (आंशिक साध्य)</option>
-                    <option value="A" ${s.grades[sub.key] === "A" ? "selected" : ""}>A (अनुपस्थित)</option>
-                  </select>
-                </div>
-              </div>
-            `).join("")}
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">शिक्षकांचा विशेष अभिप्राय</label>
-              <textarea id="mk-note" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">${s.teacherNote || ""}</textarea>
-            </div>
-            <div class="flex gap-2 pt-2">
-              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">रद्द करा</button>
-              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-school-teal text-white font-bold text-xs">गुण सेव्ह करा</button>
-            </div>
-          </form>
-        </div>
-      `;
-      lucide.createIcons();
-    };
-
-    window.saveMarksForm = function(e, studentId) {
-      e.preventDefault();
-      const s = state.data.students.find(x => x.id === studentId);
-      if (!s) return false;
-      SUBJECTS.forEach(sub => {
-        s.marks[sub.key] = Math.min(50, Math.max(0, Number(document.getElementById(`mk-${sub.key}`).value) || 0));
-        s.grades[sub.key] = document.getElementById(`gr-${sub.key}`).value;
-      });
-      s.teacherNote = document.getElementById("mk-note").value.trim();
-      saveData();
-      closeModal();
-      showToast("विषयनिहाय गुण सेव्ह झाले!");
-      render();
-      return false;
-    };
-
-    window.openStudentModal = function(studentId = "") {
-      const s = studentId ? state.data.students.find(x => x.id === studentId) : null;
-      const defaultClass = state.currentUser.role === "TEACHER" ? state.currentUser.classId : state.selectedClassId;
-      const modal = document.getElementById("modal-root");
-      modal.classList.remove("hidden");
-      modal.innerHTML = `
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-          <div class="bg-school-blue text-white p-4 flex items-center justify-between">
-            <h3 class="font-bold text-sm sm:text-base">${s ? "विद्यार्थी माहिती बदला" : "नवीन विद्यार्थी जोडा"}</h3>
-            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-          <form onsubmit="return saveStudentForm(event, '${s ? s.id : ""}')" class="p-4 overflow-y-auto space-y-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">विद्यार्थ्याचे पूर्ण नाव</label>
-              <input id="st-name" required value="${s ? s.name : ""}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">आईचे नाव</label>
-                <input id="st-mother" value="${s ? (s.motherName || "") : ""}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">जन्मतारीख</label>
-                <input id="st-dob" type="date" value="${s ? (s.dob || "") : ""}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">इयत्ता</label>
-                <select id="st-class" ${state.currentUser.role === "TEACHER" ? "disabled" : ""} class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                  ${CLASSES.map(c => `<option value="${c.id}" ${(s ? s.classId : defaultClass) === c.id ? "selected" : ""}>${c.label}</option>`).join("")}
+                <label class="block text-xs font-bold text-slate-700 mb-1">कर्मचारी / भूमिका निवडा</label>
+                <select id="login-user" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-school-blue">
+                  ${options}
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">हजेरी क्रमांक</label>
-                <input id="st-roll" type="number" min="1" required value="${s ? s.roll : (state.data.students.length + 1)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">लॉगिन PIN (सुरुवातीचा PIN: 1234)</label>
+                <input id="login-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN टाका" required
+                       class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-school-blue" />
               </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">पालकाचा WhatsApp नंबर</label>
-                <input id="st-mobile" required pattern="[0-9]{10}" maxlength="10" value="${s ? s.parentMobile : ""}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">लॉगिन पासवर्ड</label>
-                <input id="st-pass" required value="${s ? s.password : "1234"}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">शिक्षकांचा विशेष अभिप्राय / सूचना</label>
-              <textarea id="st-note" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">${s ? (s.teacherNote || "") : ""}</textarea>
-            </div>
-            <div class="flex gap-2 pt-2">
-              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">रद्द करा</button>
-              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-school-blue text-white font-bold text-xs">सेव्ह करा</button>
-            </div>
-          </form>
-        </div>
-      `;
-      lucide.createIcons();
-    };
-
-    window.saveStudentForm = function(e, existingId) {
-      e.preventDefault();
-      const existing = existingId ? state.data.students.find(x => x.id === existingId) : null;
-      const obj = existing || { id: "s" + Date.now(), attendance: {}, marks: {}, grades: {}, foundational: {} };
-      obj.name = document.getElementById("st-name").value.trim();
-      obj.motherName = document.getElementById("st-mother").value.trim();
-      obj.dob = document.getElementById("st-dob").value;
-      obj.classId = state.currentUser.role === "TEACHER" ? state.currentUser.classId : document.getElementById("st-class").value;
-      obj.roll = Number(document.getElementById("st-roll").value) || 1;
-      obj.parentMobile = document.getElementById("st-mobile").value.trim();
-      obj.password = document.getElementById("st-pass").value.trim();
-      obj.teacherNote = document.getElementById("st-note").value.trim();
-      ensureStudentSubjects(obj);
-      if (!existing) state.data.students.push(obj);
-      saveData();
-      closeModal();
-      showToast("विद्यार्थी माहिती सेव्ह झाली!");
-      render();
-      return false;
-    };
-
-    window.deleteStudent = function(id) {
-      state.data.students = state.data.students.filter(s => s.id !== id);
-      saveData();
-      showToast("विद्यार्थी काढून टाकला.");
-      render();
-    };
-
-    window.saveSchoolSettings = function(e) {
-      e.preventDefault();
-      state.data.schoolInfo.name = document.getElementById("set-name").value.trim();
-      state.data.schoolInfo.taluka = document.getElementById("set-taluka").value.trim();
-      state.data.schoolInfo.udise = document.getElementById("set-udise").value.trim();
-      state.data.schoolInfo.academicYear = document.getElementById("set-year").value.trim();
-      saveData();
-      showToast("शाळेची माहिती अद्ययावत झाली!");
-      render();
-      return false;
-    };
-
-    window.handleSchoolPhotoUpload = function(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        state.data.schoolInfo.photo = ev.target.result;
-        saveData();
-        showToast("शाळेचा फोटो अपडेट झाला!");
-        render();
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.addHomework = function(e) {
-      e.preventDefault();
-      const subject = document.getElementById("hw-subject").value.trim();
-      const text = document.getElementById("hw-text").value.trim();
-      if (!subject || !text) return false;
-      state.data.homework.unshift({ id: "h" + Date.now(), classId: state.selectedClassId, date: state.selectedDate, subject, text });
-      saveData();
-      showToast("गृहपाठ जोडला!");
-      render();
-      return false;
-    };
-
-    window.addActivity = function(e) {
-      e.preventDefault();
-      const title = document.getElementById("act-title").value.trim();
-      const desc = document.getElementById("act-desc").value.trim();
-      if (!title || !desc) return false;
-      state.data.activities.unshift({ id: "a" + Date.now(), classId: state.selectedClassId, date: state.selectedDate, title, desc });
-      saveData();
-      showToast("शालेय उपक्रम जोडला!");
-      render();
-      return false;
-    };
-
-    window.addHoliday = function(e) {
-      e.preventDefault();
-      const date = document.getElementById("hol-date").value;
-      const reason = document.getElementById("hol-reason").value.trim();
-      const details = document.getElementById("hol-details").value.trim();
-      if (!date || !reason) return false;
-      state.data.holidays.unshift({ id: "hol" + Date.now(), date, reason, details });
-      saveData();
-      showToast("सुट्टीची सूचना जोडली!");
-      render();
-      return false;
-    };
-
-    window.addTeacher = function(e) {
-      e.preventDefault();
-      const name = document.getElementById("tr-name").value.trim();
-      const mobile = document.getElementById("tr-mobile").value.trim();
-      const password = document.getElementById("tr-pass").value.trim();
-      const classId = document.getElementById("tr-class").value;
-      if (!name || !mobile || !password) return false;
-      state.data.teachers.push({ id: "t" + Date.now(), name, mobile, password, classId });
-      saveData();
-      showToast("नवीन शिक्षक जोडले!");
-      render();
-      return false;
-    };
-
-    window.deleteTeacher = function(id) {
-      state.data.teachers = state.data.teachers.filter(t => t.id !== id);
-      saveData();
-      showToast("शिक्षक काढून टाकले.");
-      render();
-    };
-
-    window.openTeacherModal = function(teacherId = "") {
-      const t = teacherId ? state.data.teachers.find(x => x.id === teacherId) : null;
-      const modal = document.getElementById("modal-root");
-      modal.classList.remove("hidden");
-      modal.innerHTML = `
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-          <div class="bg-school-blue text-white p-4 flex items-center justify-between">
-            <h3 class="font-bold text-sm sm:text-base">${t ? "शिक्षक माहिती बदला" : "नवीन शिक्षक जोडा"}</h3>
-            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-          <form onsubmit="return saveTeacherForm(event, '${t ? t.id : ""}')" class="p-4 overflow-y-auto space-y-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">शिक्षकाचे पूर्ण नाव</label>
-              <input id="tm-name" required value="${t ? t.name : ""}" placeholder="उदा. श्री. राजेश जाधव" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">नेमलेली इयत्ता</label>
-              <select id="tm-class" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                ${CLASSES.map(c => `<option value="${c.id}" ${(t ? t.classId : state.selectedClassId) === c.id ? "selected" : ""}>${c.label}</option>`).join("")}
-              </select>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">मोबाईल नंबर (१० अंकी)</label>
-                <input id="tm-mobile" required pattern="[0-9]{10}" maxlength="10" value="${t ? t.mobile : ""}" placeholder="9822000002" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">लॉगिन पासवर्ड</label>
-                <input id="tm-pass" required value="${t ? t.password : "1234"}" placeholder="1234" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-            </div>
-            <div class="flex gap-2 pt-2">
-              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">रद्द करा</button>
-              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-school-blue text-white font-bold text-xs">सेव्ह करा</button>
-            </div>
-          </form>
-        </div>
-      `;
-      lucide.createIcons();
-    };
-
-    window.saveTeacherForm = function(e, existingId) {
-      e.preventDefault();
-      const name = document.getElementById("tm-name").value.trim();
-      const classId = document.getElementById("tm-class").value;
-      const mobile = document.getElementById("tm-mobile").value.trim();
-      const password = document.getElementById("tm-pass").value.trim();
-      if (!name || !mobile || !password) return false;
-      if (existingId) {
-        const t = state.data.teachers.find(x => x.id === existingId);
-        if (t) {
-          t.name = name;
-          t.classId = classId;
-          t.mobile = mobile;
-          t.password = password;
-        }
-        showToast("शिक्षक माहिती अद्ययावत झाली!");
-      } else {
-        state.data.teachers.push({ id: "t" + Date.now(), name, classId, mobile, password });
-        showToast("नवीन शिक्षक जोडले!");
-      }
-      saveData();
-      closeModal();
-      render();
-      return false;
-    };
-
-    // =========================================================================
-    // TAB RENDERERS
-    // =========================================================================
-    function getVisibleStudents() {
-      if (state.currentUser.role === "PARENT") {
-        return state.data.students.filter(s => s.id === state.currentUser.studentId);
-      }
-      if (state.currentUser.role === "TEACHER") {
-        return state.data.students.filter(s => s.classId === state.currentUser.classId);
-      }
-      return state.data.students.filter(s => s.classId === state.selectedClassId);
-    }
-
-    function renderClassFilterBar() {
-      if (state.currentUser.role !== "PRINCIPAL") return "";
-      return `
-        <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
-          ${CLASSES.map(c => `
-            <button onclick="changeClassFilter('${c.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 border transition ${state.selectedClassId === c.id ? "bg-school-blue text-white border-school-blue" : "bg-white text-slate-700 border-slate-200"}">
-              ${c.label}
-            </button>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function renderAttendanceTab() {
-      const students = getVisibleStudents();
-      if (state.currentUser.role === "PARENT") {
-        const s = students[0];
-        if (!s) return `<p class="p-6 text-center text-slate-500">विद्यार्थी माहिती उपलब्ध नाही.</p>`;
-        const att = getAttendanceSummary(s);
-        return `
-          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <h3 class="font-extrabold text-base text-slate-800">उपस्थिती सारांश - ${s.name}</h3>
-            <div class="grid grid-cols-4 gap-2 text-center text-xs">
-              <div class="bg-slate-50 p-3 rounded-2xl"><p class="text-slate-500">एकूण</p><p class="text-lg font-extrabold">${att.total}</p></div>
-              <div class="bg-emerald-50 p-3 rounded-2xl"><p class="text-emerald-700">हजर</p><p class="text-lg font-extrabold text-emerald-700">${att.present}</p></div>
-              <div class="bg-rose-50 p-3 rounded-2xl"><p class="text-rose-700">गैरहजर</p><p class="text-lg font-extrabold text-rose-700">${att.absent}</p></div>
-              <div class="bg-blue-50 p-3 rounded-2xl"><p class="text-school-blue">टक्के</p><p class="text-lg font-extrabold text-school-blue">${att.pct}%</p></div>
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="space-y-4">
-          ${renderClassFilterBar()}
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl border border-slate-200">
-            <div class="font-bold text-sm text-slate-800">${getClassLabel(state.selectedClassId)} • दैनिक हजेरी</div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openStudentModal('')" class="px-3 py-1.5 rounded-xl bg-school-teal text-white text-xs font-bold flex items-center gap-1">
-                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + नवीन विद्यार्थी
+              <button type="submit" class="w-full bg-school-blue hover:bg-blue-900 text-white font-bold py-2.5 rounded-xl shadow transition">
+                लॉगिन करा
               </button>
-              <input type="date" value="${state.selectedDate}" onchange="changeDateFilter(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold" />
-            </div>
-          </div>
-          <div class="space-y-2.5">
-            ${students.map(s => {
-              const st = (s.attendance && s.attendance[state.selectedDate]) || "P";
-              return `
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p class="font-bold text-sm text-slate-900">${s.roll}. ${s.name}</p>
-                    <p class="text-[11px] text-slate-500">पालक: ${s.parentMobile || "-"} | आई: ${s.motherName || "-"}</p>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <button onclick="setAttendance('${s.id}','P')" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${st === "P" ? "bg-emerald-600 text-white border-emerald-600" : "bg-slate-50 text-slate-600 border-slate-200"}">हजर</button>
-                    <button onclick="setAttendance('${s.id}','A')" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${st === "A" ? "bg-rose-600 text-white border-rose-600" : "bg-slate-50 text-slate-600 border-slate-200"}">गैरहजर</button>
-                    <button onclick="sendAttendanceWhatsApp('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1">
-                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
-                    </button>
-                    <button onclick="openStudentModal('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1">
-                      <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> एडिट
-                    </button>
-                    <button onclick="openReportCardModal('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1">
-                      <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderMarksTab() {
-      const students = getVisibleStudents();
-      return `
-        <div class="space-y-4">
-          ${renderClassFilterBar()}
-          <div class="flex items-center justify-between bg-white p-3 rounded-2xl border border-slate-200">
-            <span class="font-bold text-sm text-slate-800">${getClassLabel(state.selectedClassId)} • ७ विषय गुणदान</span>
-            <button onclick="openStudentModal('')" class="px-3 py-1.5 rounded-xl bg-school-teal text-white text-xs font-bold">+ नवीन विद्यार्थी</button>
-          </div>
-          <div class="space-y-3">
-            ${students.map(s => {
-              ensureStudentSubjects(s);
-              const total = SUBJECTS.reduce((acc, sub) => acc + (s.marks[sub.key] || 0), 0);
-              const pct = Math.round((total / (SUBJECTS.length * 50)) * 100);
-              return `
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p class="font-bold text-sm text-slate-900">${s.roll}. ${s.name}</p>
-                      <p class="text-xs text-slate-500">एकूण: <strong>${total}/${SUBJECTS.length * 50} (${pct}%)</strong></p>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      <button onclick="openStudentModal('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">एडिट</button>
-                      <button onclick="openReportCardModal('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1">
-                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
-                      </button>
-                      <button onclick="sendProgressWhatsApp('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1">
-                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
-                      </button>
-                      <button onclick="openMarksModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-school-teal text-white text-xs font-bold">गुण भरा</button>
-                    </div>
-                  </div>
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-                    ${SUBJECTS.map(sub => `
-                      <div class="bg-slate-50 p-2 rounded-xl border border-slate-100 flex justify-between">
-                        <span class="font-bold text-slate-700">${sub.label}</span>
-                        <span class="font-bold text-school-blue">${s.marks[sub.key]} (${s.grades[sub.key]})</span>
-                      </div>
-                    `).join("")}
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderFoundationalTab() {
-      const students = getVisibleStudents();
-      const isParent = state.currentUser.role === "PARENT";
-      const isPrincipal = state.currentUser.role === "PRINCIPAL";
-      const mKey = state.selectedFoundationalMonth;
-
-      const summaryTable = isPrincipal ? `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 overflow-x-auto">
-          <h4 class="font-extrabold text-xs sm:text-sm text-school-blue mb-2">वर्गनिहाय पायाभूत गुणवत्ता सारांश (इयत्ता १ ते ४)</h4>
-          <table class="w-full text-xs border-collapse border border-slate-200 text-center">
-            <thead class="bg-slate-100">
-              <tr>
-                <th class="border border-slate-200 p-1.5 text-left">इयत्ता</th>
-                <th class="border border-slate-200 p-1.5 text-emerald-700">PS (पूर्ण साध्य)</th>
-                <th class="border border-slate-200 p-1.5 text-amber-700">AS (आंशिक साध्य)</th>
-                <th class="border border-slate-200 p-1.5 text-rose-700">A (अनुपस्थित)</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${CLASSES.map(c => {
-                let ps = 0, as = 0, ab = 0;
-                state.data.students.filter(s => s.classId === c.id).forEach(s => {
-                  const rec = ensureFoundationalRecord(s, mKey);
-                  FOUNDATIONAL_GROUPS.forEach(g => g.items.forEach(it => {
-                    if (rec[it.key] === "PS") ps++;
-                    else if (rec[it.key] === "AS") as++;
-                    else ab++;
-                  }));
-                });
-                return `<tr>
-                  <td class="border border-slate-200 p-1.5 text-left font-bold">${c.label}</td>
-                  <td class="border border-slate-200 p-1.5 font-bold text-emerald-700">${ps}</td>
-                  <td class="border border-slate-200 p-1.5 font-bold text-amber-700">${as}</td>
-                  <td class="border border-slate-200 p-1.5 font-bold text-rose-700">${ab}</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>
-      ` : "";
-
-      return `
-        <div class="space-y-4">
-          ${renderClassFilterBar()}
-          <div class="bg-gradient-to-r from-orange-600 to-amber-500 text-white p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="font-extrabold text-sm sm:text-base">आनंदी वाचू, आनंदे शिकू, गुणवत्ता साधू</h3>
-              <p class="text-xs text-orange-100">पायाभूत गुणवत्ता विकास - मासिक मूल्यमापन</p>
-            </div>
-            <select onchange="changeFoundationalMonth(this.value)" class="px-3 py-1.5 rounded-xl bg-white text-slate-800 text-xs font-bold">
-              ${FOUNDATIONAL_MONTHS.map(m => `<option value="${m.key}" ${mKey === m.key ? "selected" : ""}>${m.label}</option>`).join("")}
-            </select>
-          </div>
-          ${summaryTable}
-          <div class="space-y-3">
-            ${students.map(s => {
-              const rec = ensureFoundationalRecord(s, mKey);
-              return `
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                    <p class="font-bold text-sm text-slate-900">${s.name} (${getClassLabel(s.classId)})</p>
-                    <button onclick="sendFoundationalWhatsApp('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1">
-                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp पाठवा
-                    </button>
-                  </div>
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                    ${FOUNDATIONAL_GROUPS.map(g => `
-                      <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-2">
-                        <p class="font-bold text-xs text-slate-700">${g.title}</p>
-                        ${g.items.map(it => `
-                          <div class="flex items-center justify-between gap-1 text-[11px]">
-                            <span class="text-slate-600">${it.label}</span>
-                            ${isParent ? `
-                              <span class="px-2 py-0.5 rounded font-bold ${rec[it.key] === 'PS' ? 'bg-emerald-100 text-emerald-800' : rec[it.key] === 'AS' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}">${rec[it.key]}</span>
-                            ` : `
-                              <div class="flex gap-1">
-                                ${["PS","AS","A"].map(v => `
-                                  <button onclick="setFoundationalStatus('${s.id}','${it.key}','${v}')" class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${rec[it.key] === v ? (v === 'PS' ? 'bg-emerald-600 text-white border-emerald-600' : v === 'AS' ? 'bg-amber-500 text-white border-amber-500' : 'bg-rose-600 text-white border-rose-600') : 'bg-white text-slate-600 border-slate-200'}">${v}</button>
-                                `).join("")}
-                              </div>
-                            `}
-                          </div>
-                        `).join("")}
-                      </div>
-                    `).join("")}
-                  </div>
-                  ${isParent ? `
-                    <p class="text-xs bg-amber-50 border border-amber-200 p-2.5 rounded-xl text-amber-900"><strong>शिक्षक अभिप्राय:</strong> ${rec.remark || "नियमित सराव सुरू ठेवावा."}</p>
-                  ` : `
-                    <div class="flex gap-2">
-                      <input id="frem-${s.id}" value="${rec.remark || ""}" placeholder="मासिक अभिप्राय लिहा..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
-                      <button onclick="saveFoundationalRemark('${s.id}')" class="px-3 py-1.5 rounded-xl bg-school-blue text-white text-xs font-bold">सेव्ह</button>
-                    </div>
-                  `}
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderParentReportTab() {
-      const s = state.data.students.find(x => x.id === state.currentUser.studentId);
-      if (!s) return `<p class="p-6 text-center text-slate-500">विद्यार्थी माहिती उपलब्ध नाही.</p>`;
-      return `
-        <div class="space-y-4">
-          <div class="flex flex-wrap justify-end gap-2 no-print">
-            <button onclick="downloadStudentPDF('${s.id}')" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="download" class="w-4 h-4"></i> PDF डाउनलोड करा
-            </button>
-            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-school-blue text-white text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="printer" class="w-4 h-4"></i> प्रिंट काढा
-            </button>
-            <button onclick="shareReportCard('${s.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="share-2" class="w-4 h-4"></i> शेअर करा
-            </button>
-          </div>
-          ${buildComprehensiveReportMarkup(s, state.selectedFoundationalMonth)}
-        </div>
-      `;
-    }
-
-    function renderHomeworkTab() {
-      const isParent = state.currentUser.role === "PARENT";
-      const list = state.data.homework.filter(h => isParent ? h.classId === state.currentUser.classId : h.classId === state.selectedClassId);
-      return `
-        <div class="space-y-4">
-          ${renderClassFilterBar()}
-          ${!isParent ? `
-            <form onsubmit="return addHomework(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
-              <p class="font-bold text-sm text-slate-800">नवीन गृहपाठ द्या (${getClassLabel(state.selectedClassId)})</p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input id="hw-subject" required placeholder="विषय (उदा. मराठी)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-                <input id="hw-text" required placeholder="गृहपाठाचा तपशील..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              </div>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-school-blue text-white text-xs font-bold">गृहपाठ जोडा</button>
             </form>
-          ` : ""}
-          <div class="space-y-2.5">
-            ${list.map(h => `
-              <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex justify-between text-xs text-slate-500 mb-1">
-                  <span class="font-bold text-school-blue">${h.subject}</span>
-                  <span>${formatDateMarathi(h.date)}</span>
-                </div>
-                <p class="text-sm text-slate-800">${h.text}</p>
-              </div>
-            `).join("") || `<p class="text-center text-xs text-slate-500 py-6">सध्या गृहपाठ उपलब्ध नाही.</p>`}
+
+            <div class="mt-4 pt-4 border-t border-slate-100 text-center">
+              <button onclick="enterParentView()" class="text-xs font-bold text-school-teal hover:underline">
+                पालकांसाठी सूचना व माहिती पहा →
+              </button>
+            </div>
           </div>
-          ${!isParent ? `
-            <form onsubmit="return addActivity(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
-              <p class="font-bold text-sm text-slate-800">नवीन शालेय उपक्रम जोडा</p>
-              <input id="act-title" required placeholder="उपक्रमाचे नाव..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              <input id="act-desc" required placeholder="उपक्रमाचा तपशील..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-school-teal text-white text-xs font-bold">उपक्रम जोडा</button>
-            </form>
-          ` : ""}
-          <div class="space-y-2.5 pt-2">
-            <h3 class="font-bold text-sm text-slate-800">शालेय उपक्रम</h3>
-            ${state.data.activities.map(a => `
-              <div class="bg-teal-50 p-4 rounded-2xl border border-teal-200">
-                <div class="flex justify-between text-xs text-teal-800 font-bold mb-1">
-                  <span>${a.title}</span>
-                  <span>${formatDateMarathi(a.date)}</span>
-                </div>
-                <p class="text-xs text-teal-950">${a.desc}</p>
-              </div>
-            `).join("")}
-          </div>
-        </div>
+        </main>
       `;
     }
 
-    function renderHolidaysTab() {
-      const isParent = state.currentUser.role === "PARENT";
+    function renderChangePinScreen() {
       return `
-        <div class="space-y-4">
-          ${!isParent ? `
-            <form onsubmit="return addHoliday(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
-              <p class="font-bold text-sm text-slate-800">नवीन सुट्टी / सूचना जोडा</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input id="hol-date" type="date" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-                <input id="hol-reason" required placeholder="सुट्टीचे कारण..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              </div>
-              <input id="hol-details" placeholder="अधिक तपशील..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">सुट्टी जोडा</button>
-            </form>
-          ` : ""}
-          <div class="space-y-2.5">
-            ${state.data.holidays.map(h => `
-              <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap justify-between gap-2 items-start">
-                <div>
-                  <p class="text-xs font-bold text-brand-700">${formatDateMarathi(h.date)}</p>
-                  <p class="font-bold text-sm text-slate-900">${h.reason}</p>
-                  <p class="text-xs text-slate-600 mt-0.5">${h.details || ""}</p>
-                </div>
-                <button onclick="shareHolidayWhatsApp('${h.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1">
-                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp
-                </button>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderSettingsTab() {
-      const info = state.data.schoolInfo;
-      return `
-        <div class="space-y-5">
-          <form onsubmit="return saveSchoolSettings(event)" class="bg-white p-5 rounded-3xl border border-slate-200 space-y-3">
-            <h3 class="font-extrabold text-sm text-slate-800">शाळेची माहिती व फोटो</h3>
-            <div class="flex items-center gap-3">
-              <img src="${info.photo || DEFAULT_SCHOOL_PHOTO}" onerror="this.src='${DEFAULT_SCHOOL_PHOTO}'" class="w-14 h-14 rounded-2xl object-cover border border-slate-300" />
-              <label class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold cursor-pointer hover:bg-slate-200">
-                फोटो बदला
-                <input type="file" accept="image/*" onchange="handleSchoolPhotoUpload(event)" class="hidden" />
-              </label>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="set-name" value="${info.name}" placeholder="शाळेचे नाव" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              <input id="set-taluka" value="${info.taluka}" placeholder="तालुका, जिल्हा" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              <input id="set-udise" value="${info.udise}" placeholder="U-DISE नंबर" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              <input id="set-year" value="${info.academicYear}" placeholder="शैक्षणिक वर्ष" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-school-blue text-white text-xs font-bold">माहिती सेव्ह करा</button>
-          </form>
-
-          <div class="bg-white p-5 rounded-3xl border border-slate-200 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-extrabold text-sm text-slate-800">विद्यार्थी यादी (${state.data.students.length})</h3>
-              <button onclick="openStudentModal('')" class="px-3 py-1.5 rounded-xl bg-school-teal text-white text-xs font-bold">+ नवीन विद्यार्थी</button>
-            </div>
-            <div class="space-y-2">
-              ${state.data.students.map(s => `
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                  <div>
-                    <p class="font-bold text-xs sm:text-sm">${s.name} (${getClassLabel(s.classId)})</p>
-                    <p class="text-[11px] text-slate-500">पालक: ${s.parentMobile} • पासवर्ड: ${s.password}</p>
-                  </div>
-                  <div class="flex gap-1.5">
-                    <button onclick="openReportCardModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">PDF</button>
-                    <button onclick="openStudentModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">बदला</button>
-                    <button onclick="deleteStudent('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">काढा</button>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <div class="bg-white p-5 rounded-3xl border border-slate-200 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        ${renderHeader()}
+        <main class="flex-1 flex items-center justify-center p-4">
+          <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+            <h2 class="text-lg font-extrabold text-school-blue mb-1">नवीन PIN सेट करा</h2>
+            <p class="text-xs text-slate-600 mb-4">सुरक्षिततेसाठी पहिल्या लॉगिननंतर तुमचा नवीन ४ अंकी PIN सेट करा.</p>
+            <form onsubmit="handleChangePin(event)" class="space-y-4">
               <div>
-                <h3 class="font-extrabold text-sm text-slate-800">इयत्तानिहाय वर्ग शिक्षक यादी (१ ली ते ४ थी)</h3>
-                <p class="text-[11px] text-slate-500">शिक्षकाचे नाव, मोबाईल नंबर व पासवर्ड येथे स्पष्ट दिसेल आणि बदलता येईल.</p>
+                <label class="block text-xs font-bold text-slate-700 mb-1">नवीन PIN</label>
+                <input id="new-pin" type="password" inputmode="numeric" minlength="4" maxlength="6" required
+                       class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50" />
               </div>
-              <button onclick="openTeacherModal('')" class="px-3 py-1.5 rounded-xl bg-school-blue text-white text-xs font-bold">+ नवीन शिक्षक जोडा</button>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs border-collapse border border-slate-200">
-                <thead class="bg-blue-50 text-school-blue">
-                  <tr>
-                    <th class="border border-slate-200 p-2 text-left">इयत्ता</th>
-                    <th class="border border-slate-200 p-2 text-left">शिक्षकाचे नाव</th>
-                    <th class="border border-slate-200 p-2 text-left">मोबाईल नंबर</th>
-                    <th class="border border-slate-200 p-2 text-center">पासवर्ड</th>
-                    <th class="border border-slate-200 p-2 text-center">कृती</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${state.data.teachers
-                    .slice()
-                    .sort((a, b) => Number(a.classId) - Number(b.classId))
-                    .map(t => `
-                    <tr class="hover:bg-slate-50">
-                      <td class="border border-slate-200 p-2 font-bold text-school-blue">${getClassLabel(t.classId)}</td>
-                      <td class="border border-slate-200 p-2 font-semibold text-slate-900">${t.name}</td>
-                      <td class="border border-slate-200 p-2 font-mono font-bold text-slate-800">${t.mobile}</td>
-                      <td class="border border-slate-200 p-2 text-center font-mono text-slate-600">${t.password}</td>
-                      <td class="border border-slate-200 p-2 text-center">
-                        <div class="inline-flex gap-1.5">
-                          <button onclick="openTeacherModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">संपादित करा</button>
-                          <button onclick="deleteTeacher('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 font-bold">काढा</button>
-                        </div>
-                      </td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">नवीन PIN पुन्हा टाका</label>
+                <input id="confirm-pin" type="password" inputmode="numeric" minlength="4" maxlength="6" required
+                       class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50" />
+              </div>
+              <button type="submit" class="w-full bg-school-teal text-white font-bold py-2.5 rounded-xl shadow">
+                PIN जतन करा व पुढे जा
+              </button>
+            </form>
           </div>
-        </div>
+        </main>
       `;
     }
 
-    // =========================================================================
-    // MAIN DASHBOARD & RENDER
-    // =========================================================================
     function renderDashboard() {
-      const info = state.data.schoolInfo;
-      const role = state.currentUser.role;
-      const tabs = role === "PARENT"
-        ? [
-            { id: "report", label: "प्रगती कार्ड", icon: "file-text" },
-            { id: "attendance", label: "उपस्थिती", icon: "calendar-check" },
-            { id: "foundational", label: "गुणवत्ता विकास", icon: "sparkles" },
-            { id: "homework", label: "अभ्यास", icon: "book-open" },
-            { id: "holidays", label: "सुट्ट्या", icon: "bell" }
-          ]
-        : [
-            { id: "attendance", label: "उपस्थिती", icon: "calendar-check" },
-            { id: "marks", label: "७ विषय", icon: "award" },
-            { id: "foundational", label: "गुणवत्ता विकास", icon: "sparkles" },
-            { id: "homework", label: "अभ्यास", icon: "book-open" },
-            { id: "holidays", label: "सुट्ट्या", icon: "bell" },
-            ...(role === "PRINCIPAL" ? [{ id: "settings", label: "सेटिंग्ज", icon: "settings" }] : [])
-          ];
-
-      let content = "";
-      if (state.activeTab === "attendance") content = renderAttendanceTab();
-      else if (state.activeTab === "marks") content = renderMarksTab();
-      else if (state.activeTab === "foundational") content = renderFoundationalTab();
-      else if (state.activeTab === "report") content = renderParentReportTab();
-      else if (state.activeTab === "homework") content = renderHomeworkTab();
-      else if (state.activeTab === "holidays") content = renderHolidaysTab();
-      else if (state.activeTab === "settings") content = renderSettingsTab();
-      else content = renderAttendanceTab();
+      const isParent = state.user.role === "parent";
+      const totalStudents = state.data.students.length;
+      const classStudents = state.data.students.filter(s => s.classId === state.selectedClass);
 
       return `
-        <div class="min-h-screen flex flex-col pb-20">
-          <header class="bg-school-blue text-white sticky top-0 z-30 shadow-md no-print">
-            <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <img src="${info.photo || DEFAULT_SCHOOL_PHOTO}" onerror="this.src='${DEFAULT_SCHOOL_PHOTO}'" class="w-11 h-11 rounded-xl object-cover border border-white/70 shrink-0 bg-white" />
-                <div class="min-w-0">
-                  <h1 class="text-sm sm:text-base font-extrabold truncate">${info.name}</h1>
-                  <p class="text-[11px] text-blue-200 truncate">U-DISE: ${info.udise} • ${state.currentUser.name}</p>
+        ${renderHeader()}
+        <main class="flex-1 max-w-4xl w-full mx-auto p-4 space-y-4">
+          <!-- Welcome Card -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs text-slate-500 font-semibold">${state.user.roleLabel}</p>
+              <h2 class="text-lg font-extrabold text-slate-800">${state.user.name}</h2>
+            </div>
+            <div class="flex gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-school-blue border border-blue-200">
+                एकूण विद्यार्थी: ${totalStudents}
+              </span>
+            </div>
+          </div>
+
+          <!-- Navigation Tabs -->
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <button onclick="setTab('dashboard')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${state.tab === 'dashboard' ? 'bg-school-blue text-white' : 'bg-white text-slate-700 border border-slate-200'}">मुख्य पान</button>
+            ${!isParent ? `<button onclick="setTab('students')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${state.tab === 'students' ? 'bg-school-blue text-white' : 'bg-white text-slate-700 border border-slate-200'}">विद्यार्थी यादी</button>` : ''}
+            <button onclick="setTab('notices')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${state.tab === 'notices' ? 'bg-school-blue text-white' : 'bg-white text-slate-700 border border-slate-200'}">सूचना फलक</button>
+            ${!isParent ? `<button onclick="setTab('settings')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${state.tab === 'settings' ? 'bg-school-blue text-white' : 'bg-white text-slate-700 border border-slate-200'}">सेटिंग्ज / PIN</button>` : ''}
+          </div>
+
+          <!-- Tab Content -->
+          ${state.tab === 'dashboard' ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <h3 class="text-sm font-extrabold text-school-blue mb-2">वर्गनिहाय विद्यार्थी संख्या</h3>
+                <div class="space-y-2">
+                  ${CLASSES.map(c => {
+                    const cnt = state.data.students.filter(s => s.classId === c.id).length;
+                    return `<div class="flex justify-between items-center text-sm bg-slate-50 px-3 py-2 rounded-lg">
+                      <span class="font-semibold">${c.label}</span>
+                      <span class="font-bold text-school-blue">${cnt}</span>
+                    </div>`;
+                  }).join("")}
                 </div>
               </div>
-              <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0">बाहेर पडा</button>
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <h3 class="text-sm font-extrabold text-school-teal mb-2">ताज्या सूचना</h3>
+                <div class="space-y-2">
+                  ${state.data.notices.slice(0, 4).map(n => `
+                    <div class="text-xs bg-teal-50/70 border border-teal-100 p-2.5 rounded-lg">
+                      <p class="font-semibold text-slate-800">${n.text}</p>
+                      <p class="text-[10px] text-slate-500 mt-1">${n.date}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
             </div>
-          </header>
+          ` : ''}
 
-          <main class="max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 flex-1">
-            ${content}
-          </main>
-
-          <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 no-print">
-            <div class="max-w-4xl mx-auto flex justify-around px-1 py-1.5 overflow-x-auto hide-scrollbar">
-              ${tabs.map(t => `
-                <button onclick="switchTab('${t.id}')" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-bold shrink-0 transition ${state.activeTab === t.id ? "text-school-blue bg-blue-50" : "text-slate-500"}">
-                  <i data-lucide="${t.icon}" class="w-5 h-5"></i>
-                  <span>${t.label}</span>
-                </button>
-              `).join("")}
+          ${state.tab === 'students' && !isParent ? `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-school-blue">विद्यार्थी नोंदणी व यादी</h3>
+                <select onchange="changeClass(this.value)" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-slate-50">
+                  ${CLASSES.map(c => `<option value="${c.id}" ${state.selectedClass === c.id ? 'selected' : ''}>${c.label}</option>`).join("")}
+                </select>
+              </div>
+              <form onsubmit="addStudent(event)" class="flex gap-2">
+                <input id="student-name" type="text" placeholder="विद्यार्थ्याचे पूर्ण नाव" required
+                       class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm bg-slate-50" />
+                <button type="submit" class="bg-school-blue text-white text-xs font-bold px-4 py-2 rounded-xl">जोडा</button>
+              </form>
+              <div class="divide-y divide-slate-100">
+                ${classStudents.length === 0 ? `<p class="text-xs text-slate-500 py-4 text-center">या वर्गात अद्याप विद्यार्थी नोंदवलेले नाहीत.</p>` :
+                  classStudents.map((s, idx) => `
+                    <div class="py-2.5 flex items-center justify-between text-sm">
+                      <span><strong class="text-slate-400 mr-2">${idx + 1}.</strong>${s.name}</span>
+                      <button onclick="deleteStudent('${s.id}')" class="text-xs text-red-600 font-bold hover:underline">काढा</button>
+                    </div>
+                  `).join("")}
+              </div>
             </div>
-          </nav>
-        </div>
+          ` : ''}
+
+          ${state.tab === 'notices' ? `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+              <h3 class="text-sm font-extrabold text-school-teal">शाळा सूचना फलक</h3>
+              ${!isParent ? `
+                <form onsubmit="addNotice(event)" class="flex gap-2">
+                  <input id="notice-text" type="text" placeholder="नवीन सूचना लिहा..." required
+                         class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm bg-slate-50" />
+                  <button type="submit" class="bg-school-teal text-white text-xs font-bold px-4 py-2 rounded-xl">प्रसिद्ध करा</button>
+                </form>
+              ` : ''}
+              <div class="space-y-2">
+                ${state.data.notices.map(n => `
+                  <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl flex justify-between items-start gap-2">
+                    <div>
+                      <p class="text-sm font-semibold text-slate-800">${n.text}</p>
+                      <p class="text-[11px] text-slate-500 mt-1">${n.date}</p>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ''}
+
+          ${state.tab === 'settings' && !isParent ? `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+              <h3 class="text-sm font-extrabold text-school-blue">PIN बदल व डेटा माहिती</h3>
+              <p class="text-xs text-slate-600">तुमचा सर्व डेटा तुमच्या मोबाईलच्या ब्राउझरमध्ये (`localStorage`) सुरक्षित राहतो.</p>
+              <button onclick="openChangePin()" class="bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-xl">माझा PIN बदला</button>
+            </div>
+          ` : ''}
+        </main>
+        <footer class="text-center py-4 text-[11px] text-slate-500">
+          © ${new Date().getFullYear()} ${SCHOOL_INFO.name} | ${SCHOOL_INFO.taluka}
+        </footer>
       `;
+    }
+
+    // =====================================================
+    // ACTIONS
+    // =====================================================
+    function handleLogin(e) {
+      e.preventDefault();
+      const userId = document.getElementById("login-user").value;
+      const pin = document.getElementById("login-pin").value.trim();
+      const user = state.data.users.find(u => u.id === userId);
+      if (!user || user.pin !== pin) {
+        showToast("चुकीचा PIN! पुन्हा प्रयत्न करा.", "error");
+        return;
+      }
+      state.user = { ...user };
+      state.selectedClass = user.assignedClass || "2";
+      setSession(state.user);
+      showToast("स्वागत आहे, " + user.name);
+      render();
+    }
+
+    function enterParentView() {
+      state.user = { id: "parent", name: "पालक (वाचन मोड)", role: "parent", roleLabel: "पालक", mustChangePin: false };
+      state.tab = "dashboard";
+      setSession(state.user);
+      render();
+    }
+
+    function handleLogout() {
+      clearSession();
+      state.user = null;
+      state.tab = "dashboard";
+      render();
+    }
+
+    function handleChangePin(e) {
+      e.preventDefault();
+      const np = document.getElementById("new-pin").value.trim();
+      const cp = document.getElementById("confirm-pin").value.trim();
+      if (np !== cp) {
+        showToast("दोन्ही PIN जुळत नाहीत!", "error");
+        return;
+      }
+      const idx = state.data.users.findIndex(u => u.id === state.user.id);
+      if (idx !== -1) {
+        state.data.users[idx].pin = np;
+        state.data.users[idx].mustChangePin = false;
+        saveData(state.data);
+        state.user = { ...state.data.users[idx] };
+        setSession(state.user);
+        showToast("नवीन PIN यशस्वीरित्या जतन झाला!");
+        render();
+      }
+    }
+
+    function openChangePin() {
+      state.user.mustChangePin = true;
+      render();
+    }
+
+    function setTab(t) { state.tab = t; render(); }
+    function changeClass(cid) { state.selectedClass = cid; render(); }
+
+    function addStudent(e) {
+      e.preventDefault();
+      const inp = document.getElementById("student-name");
+      const name = inp.value.trim();
+      if (!name) return;
+      state.data.students.push({ id: "s_" + Date.now(), name, classId: state.selectedClass });
+      saveData(state.data);
+      inp.value = "";
+      showToast("विद्यार्थी जोडला गेला.");
+      render();
+    }
+
+    function deleteStudent(id) {
+      state.data.students = state.data.students.filter(s => s.id !== id);
+      saveData(state.data);
+      showToast("विद्यार्थी यादीतून काढला.");
+      render();
+    }
+
+    function addNotice(e) {
+      e.preventDefault();
+      const inp = document.getElementById("notice-text");
+      const text = inp.value.trim();
+      if (!text) return;
+      state.data.notices.unshift({ id: "n_" + Date.now(), date: new Date().toLocaleDateString("mr-IN"), text });
+      saveData(state.data);
+      inp.value = "";
+      showToast("नवीन सूचना प्रसिद्ध केली.");
+      render();
     }
 
     function render() {
-      const shell = document.getElementById("app-shell");
-      shell.innerHTML = state.currentUser ? renderDashboard() : renderLoginScreen();
-      if (window.lucide) lucide.createIcons();
+      const root = document.getElementById("app-shell");
+      if (!state.user) {
+        root.innerHTML = renderLogin();
+      } else if (state.user.mustChangePin) {
+        root.innerHTML = renderChangePinScreen();
+      } else {
+        root.innerHTML = renderDashboard();
+      }
     }
 
-    window.addEventListener("load", render);
-  </script>
-  <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-</script>
+    // जुना अडकलेला Service Worker आपोआप साफ करण्यासाठी
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(reg => reg.update());
+      }).catch(() => {});
+    }
 
+    render();
+  </script>
 </body>
 </html>
